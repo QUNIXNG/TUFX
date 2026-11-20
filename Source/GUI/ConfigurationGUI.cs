@@ -1,4 +1,5 @@
-﻿using ClickThroughFix;
+﻿using KSP.Localization;
+using ClickThroughFix;
 using KSP.UI;
 using System;
 using System.Collections.Generic;
@@ -88,7 +89,7 @@ namespace TUFX
 			{
 				if (UIMasterController.Instance.IsUIShowing)
 				{
-					windowRect = ClickThruBlocker.GUIWindow(windowID, windowRect, updateWindow, "TUFXSettings", HighLogic.Skin.window);
+					windowRect = ClickThruBlocker.GUIWindow(windowID, windowRect, updateWindow, Localizer.Format("#TUFX_217"), HighLogic.Skin.window);
 
 					var rectTransform = transform as RectTransform;
 					rectTransform.anchoredPosition = new Vector2(windowRect.x, Screen.height - windowRect.y - windowRect.height);
@@ -97,7 +98,7 @@ namespace TUFX
 			}
 			catch (Exception e)
 			{
-				MonoBehaviour.print("Caught exception while rendering TUFX Settings UI");
+				MonoBehaviour.print(Localizer.Format("#TUFX_52"));
 				MonoBehaviour.print(e.Message);
 				MonoBehaviour.print(System.Environment.StackTrace);
 			}
@@ -116,28 +117,28 @@ namespace TUFX
 			var allProfilers = TexturesUnlimitedFXLoader.INSTANCE.Profiles;
 
 			GUILayout.BeginHorizontal();
-			GUILayout.Label("Mode: ", GUILayout.Width(100));
+			GUILayout.Label(Localizer.Format("#TUFX_53"), GUILayout.Width(100));
 			GUIMode selectionMode = this.selectionMode;
 			if (selectionMode == GUIMode.SelectProfile)
 			{
-				GUILayout.Label("Selection", GUILayout.Width(100));
-				if (GUILayout.Button("Change to Edit Mode"))
+				GUILayout.Label(Localizer.Format("#TUFX_54"), GUILayout.Width(100));
+				if (GUILayout.Button(Localizer.Format("#TUFX_55")))
 				{
 					this.selectionMode = GUIMode.EditProfile;
 				}
 			}
 			else if (selectionMode == GUIMode.EditProfile)
 			{
-				GUILayout.Label("Edit", GUILayout.Width(100));
-				if (GUILayout.Button("Change to Select Mode", GUILayout.Width(200)))
+				GUILayout.Label(Localizer.Format("#TUFX_56"), GUILayout.Width(100));
+				if (GUILayout.Button(Localizer.Format("#TUFX_57"), GUILayout.Width(200)))
 				{
 					this.selectionMode = GUIMode.SelectProfile;
 				}
 			}
 			else //texture or spline edit modes
 			{
-				GUILayout.Label("Parameter", GUILayout.Width(100));
-				if (GUILayout.Button("Return to Edit Mode", GUILayout.Width(200)))
+				GUILayout.Label(Localizer.Format("#TUFX_58"), GUILayout.Width(100));
+				if (GUILayout.Button(Localizer.Format("#TUFX_59"), GUILayout.Width(200)))
 				{
 					this.selectionMode = GUIMode.EditProfile;
 					this.textures.Clear();
@@ -149,12 +150,12 @@ namespace TUFX
 			// save current / reload current
 			if (selectionMode <= GUIMode.EditProfile && currentProfile != null)
 			{
-				if (GUILayout.Button("Save Selected"))
+				if (GUILayout.Button(Localizer.Format("#TUFX_60")))
 				{
 					currentProfile.SaveToDisk();
-					ScreenMessages.PostScreenMessage("<color=orange>Saved selected profile to cfg</color>", 5f, ScreenMessageStyle.UPPER_LEFT);
+					ScreenMessages.PostScreenMessage("<color=orange>" + Localizer.Format("#TUFX_61") + "</color>", 5f, ScreenMessageStyle.UPPER_LEFT);
 				}
-				if (GUILayout.Button("Reload Selected"))
+				if (GUILayout.Button(Localizer.Format("#TUFX_62")))
 				{
 					currentProfile.ReloadFromNode();
 					TexturesUnlimitedFXLoader.INSTANCE.RefreshCameras();
@@ -163,15 +164,15 @@ namespace TUFX
 
 			if (selectionMode == GUIMode.SelectProfile)
 			{
-				if (GUILayout.Button("Save All"))
+				if (GUILayout.Button(Localizer.Format("#TUFX_63")))
 				{
 					foreach (var profile in allProfilers.Values)
 					{
 						profile.SaveToDisk();
 					}
-					ScreenMessages.PostScreenMessage("<color=orange>Saved all profiles to cfg files</color>", 5f, ScreenMessageStyle.UPPER_LEFT);
+					ScreenMessages.PostScreenMessage("<color=orange>" + Localizer.Format("#TUFX_64") + "</color>", 5f, ScreenMessageStyle.UPPER_LEFT);
 				}
-				if (GUILayout.Button("Reload All"))
+				if (GUILayout.Button(Localizer.Format("#TUFX_65")))
 				{
 					foreach (var profile in allProfilers.Values)
 					{
@@ -181,7 +182,7 @@ namespace TUFX
 				}
 			}
 
-			if (GUILayout.Button("Close Window"))
+			if (GUILayout.Button(Localizer.Format("#TUFX_66")))
 			{
 				TexturesUnlimitedFXLoader.INSTANCE.CloseConfigGui();
 			}
@@ -212,19 +213,51 @@ namespace TUFX
 			GUI.DragWindow();
 		}
 
+		private static string TranslateScene(TUFXScene scene)
+		{
+			switch (scene)
+			{
+				case TUFXScene.MainMenu: return Localizer.Format("#TUFX_201");
+				case TUFXScene.SpaceCenter: return Localizer.Format("#TUFX_202");
+				case TUFXScene.Editor: return Localizer.Format("#TUFX_203");
+				case TUFXScene.Flight: return Localizer.Format("#TUFX_204");
+				case TUFXScene.Map: return Localizer.Format("#TUFX_205");
+				case TUFXScene.Internal: return Localizer.Format("#TUFX_206");
+				case TUFXScene.TrackingStation: return Localizer.Format("#TUFX_207");
+				default: return scene.ToString();
+			}
+		}
+
+		private static string TranslateProfile(string profileName)
+		{
+			switch (profileName)
+			{
+				case "Default-Empty": return Localizer.Format("#TUFX_208");
+				case "Default-Editor": return Localizer.Format("#TUFX_209");
+				case "Default-MainMenu": return Localizer.Format("#TUFX_210");
+				case "Default-KSC": return Localizer.Format("#TUFX_211");
+				case "Default-Tracking": return Localizer.Format("#TUFX_212");
+				case "Default-Flight": return Localizer.Format("#TUFX_213");
+				case "Default-Internal": return Localizer.Format("#TUFX_214");
+				case "Astronomer's Visual Pack": return Localizer.Format("#TUFX_215");
+				case "Astronomer's Visual Pack - Ambient Occlusion Enabled": return Localizer.Format("#TUFX_216");
+				default: return profileName;
+			}
+		}
+
 		private void renderSelectionWindow()
 		{
 			TUFXScene scene = Utils.GetCurrentScene();
-			AddLabelRow("Current Scene: " + scene);
-			AddLabelRow("Current Profile: " + TexturesUnlimitedFXLoader.INSTANCE.CurrentProfileName);
-			AddLabelRow("Select a new profile for current scene: ");
+			AddLabelRow(Localizer.Format("#TUFX_67") + TranslateScene(scene));
+			AddLabelRow(Localizer.Format("#TUFX_68") + TranslateProfile(TexturesUnlimitedFXLoader.INSTANCE.CurrentProfileName));
+			AddLabelRow(Localizer.Format("#TUFX_69"));
 			scrollPos = GUILayout.BeginScrollView(scrollPos);
 			GUILayout.BeginVertical();
 			int len = profileNames.Count;
 			for (int i = 0; i < len; i++)
 			{
 				GUILayout.BeginHorizontal();
-				if (GUILayout.Button(profileNames[i]))
+				if (GUILayout.Button(TranslateProfile(profileNames[i])))
 				{
 					string newProfileName = profileNames[i];
 					Log.Debug("Profile Selected: " + newProfileName);
@@ -244,7 +277,7 @@ namespace TUFX
 			if (TexturesUnlimitedFXLoader.INSTANCE.CurrentProfile == null)
 			{
 				GUILayout.BeginHorizontal();
-				GUILayout.Label("No Profile Selected!");
+				GUILayout.Label(Localizer.Format("#TUFX_70"));
 				GUILayout.EndHorizontal();
 				return;
 			}
@@ -267,9 +300,9 @@ namespace TUFX
 		private void renderTextureSelectWindow()
 		{
 			GUILayout.BeginVertical();
-			GUILayout.Label("Effect: " + effect);
-			GUILayout.Label("Property: " + property);
-			GUILayout.Label("Current: " + texture);
+			GUILayout.Label(Localizer.Format("#TUFX_71") + effect);
+			GUILayout.Label(Localizer.Format("#TUFX_72") + property);
+			GUILayout.Label(Localizer.Format("#TUFX_73") + texture);
 			texScrollPos = GUILayout.BeginScrollView(texScrollPos);
 			int len = textures.Count;
 			for (int i = 0; i < len; i++)
@@ -315,11 +348,11 @@ namespace TUFX
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
 
-			if (DrawGroupHeader("General Settings"))
+			if (DrawGroupHeader(Localizer.Format("#TUFX_74")))
 			{
 				bool hdrChanged = renderHDRSettings(profile);
-				bool primaryChanged = renderAntialiasingSettings("Primary Camera Antialiasing", ref profile.Antialiasing);
-				bool secondaryChanged = renderAntialiasingSettings("Secondary Camera Antialiasing", ref profile.SecondaryCameraAntialiasing);
+				bool primaryChanged = renderAntialiasingSettings(Localizer.Format("#TUFX_75"), ref profile.Antialiasing);
+				bool secondaryChanged = renderAntialiasingSettings(Localizer.Format("#TUFX_76"), ref profile.SecondaryCameraAntialiasing);
 
 				if (hdrChanged || primaryChanged || secondaryChanged)
 				{
@@ -332,9 +365,9 @@ namespace TUFX
 		private bool renderHDRSettings(TUFXProfile profile)
 		{
 			GUILayout.BeginHorizontal();
-			GUILayout.Label("HDR", GUILayout.Width(200));
+			GUILayout.Label(Localizer.Format("#TUFX_77"), GUILayout.Width(200));
 			bool enabled = profile.HDREnabled;
-			string buttonText = enabled ? "Disable" : "Enable";
+			string buttonText = enabled ? Localizer.Format("#TUFX_78") : Localizer.Format("#TUFX_79");
 			bool changed = false;
 			if (GUILayout.Button(buttonText, GUILayout.Width(100)))
 			{
@@ -356,7 +389,7 @@ namespace TUFX
 			{
 				try
 				{
-					needRefresh = AddEnumField("Mode", ref parameters.Mode);
+					needRefresh = AddEnumField(Localizer.Format("#TUFX_80"), ref parameters.Mode);
 
 					switch (parameters.Mode)
 					{
@@ -364,14 +397,14 @@ namespace TUFX
 							AddEnumField("Quality", ref parameters.SubpixelMorphologicalAntialiasing.quality);
 							break;
 						case PostProcessLayer.Antialiasing.FastApproximateAntialiasing:
-							AddBoolField("Fast Mode", ref parameters.FastApproximateAntialiasing.fastMode);
-							AddBoolField("Keep Alpha", ref parameters.FastApproximateAntialiasing.keepAlpha);
+							AddBoolField(Localizer.Format("#TUFX_81"), ref parameters.FastApproximateAntialiasing.fastMode);
+							AddBoolField(Localizer.Format("#TUFX_82"), ref parameters.FastApproximateAntialiasing.keepAlpha);
 							break;
 						case PostProcessLayer.Antialiasing.TemporalAntialiasing:
-							AddFloatField("Jitter Spread", ref parameters.TemporalAntialiasing.jitterSpread, 0, 1);
-							AddFloatField("Sharpness", ref parameters.TemporalAntialiasing.sharpness, 0, 3);
-							AddFloatField("Stationary Blending", ref parameters.TemporalAntialiasing.stationaryBlending, 0, 0.99f);
-							AddFloatField("Motion Blending", ref parameters.TemporalAntialiasing.motionBlending, 0, 0.99f);
+							AddFloatField(Localizer.Format("#TUFX_83"), ref parameters.TemporalAntialiasing.jitterSpread, 0, 1);
+							AddFloatField(Localizer.Format("#TUFX_84"), ref parameters.TemporalAntialiasing.sharpness, 0, 3);
+							AddFloatField(Localizer.Format("#TUFX_85"), ref parameters.TemporalAntialiasing.stationaryBlending, 0, 0.99f);
+							AddFloatField(Localizer.Format("#TUFX_86"), ref parameters.TemporalAntialiasing.motionBlending, 0, 0.99f);
 							break;
 					}
 				}
@@ -389,19 +422,19 @@ namespace TUFX
 		private void renderAmbientOcclusionSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Ambient Occlusion", out AmbientOcclusion ao))
+			if (AddEffectHeader(Localizer.Format("#TUFX_87"), out AmbientOcclusion ao))
 			{
-				AddEnumParameter("Mode", ao.mode);
-				AddFloatParameter("Intensity", ao.intensity, 0, 10);
-				AddColorParameter("Color", ao.color);
-				AddBoolParameter("Ambient Only", ao.ambientOnly);
-				AddFloatParameter("NoiseFilterTolerance", ao.noiseFilterTolerance, -8, 0);
-				AddFloatParameter("BlurTolerance", ao.blurTolerance, -8, -1);
-				AddFloatParameter("UpsampleTolerance", ao.upsampleTolerance, -12, -1);
-				AddFloatParameter("ThicknessModifier", ao.thicknessModifier, 0, 5);
-				AddFloatParameter("ZBias", ao.zBias, 0, 1);
-				AddFloatParameter("DirectLightStr", ao.directLightingStrength, 0, 1);
-				AddFloatParameter("Radius", ao.radius, 0, 1);
+				AddEnumParameter(Localizer.Format("#TUFX_80"), ao.mode);
+				AddFloatParameter(Localizer.Format("#TUFX_88"), ao.intensity, 0, 10);
+				AddColorParameter(Localizer.Format("#TUFX_89"), ao.color);
+				AddBoolParameter(Localizer.Format("#TUFX_90"), ao.ambientOnly);
+				AddFloatParameter(Localizer.Format("#TUFX_91"), ao.noiseFilterTolerance, -8, 0);
+				AddFloatParameter(Localizer.Format("#TUFX_92"), ao.blurTolerance, -8, -1);
+				AddFloatParameter(Localizer.Format("#TUFX_93"), ao.upsampleTolerance, -12, -1);
+				AddFloatParameter(Localizer.Format("#TUFX_94"), ao.thicknessModifier, 0, 5);
+				AddFloatParameter(Localizer.Format("#TUFX_95"), ao.zBias, 0, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_96"), ao.directLightingStrength, 0, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_97"), ao.radius, 0, 1);
 			}
 			GUILayout.EndVertical();
 		}
@@ -409,15 +442,15 @@ namespace TUFX
 		private void renderAutoExposureSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Auto Exposure", out AutoExposure ae))
+			if (AddEffectHeader(Localizer.Format("#TUFX_98"), out AutoExposure ae))
 			{
-				AddVector2Parameter("Filtering", ae.filtering);
-				AddFloatParameter("Min Luminance", ae.minLuminance, -9, 9);
-				AddFloatParameter("Max Luminance", ae.maxLuminance, -9, 9);
-				AddFloatParameter("Key Value", ae.keyValue, 0, 10);
-				AddEnumParameter("Eye Adaption", ae.eyeAdaptation);
-				AddFloatParameter("Speed Up", ae.speedUp, 0, 10);
-				AddFloatParameter("Speed Down", ae.speedDown, 0, 10);
+				AddVector2Parameter(Localizer.Format("#TUFX_99"), ae.filtering);
+				AddFloatParameter(Localizer.Format("#TUFX_100"), ae.minLuminance, -9, 9);
+				AddFloatParameter(Localizer.Format("#TUFX_101"), ae.maxLuminance, -9, 9);
+				AddFloatParameter(Localizer.Format("#TUFX_102"), ae.keyValue, 0, 10);
+				AddEnumParameter(Localizer.Format("#TUFX_103"), ae.eyeAdaptation);
+				AddFloatParameter(Localizer.Format("#TUFX_104"), ae.speedUp, 0, 10);
+				AddFloatParameter(Localizer.Format("#TUFX_105"), ae.speedDown, 0, 10);
 			}
 			GUILayout.EndVertical();
 		}
@@ -425,18 +458,18 @@ namespace TUFX
 		private void renderBloomSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Bloom", out Bloom bl))
+			if (AddEffectHeader(Localizer.Format("#TUFX_106"), out Bloom bl))
 			{
-				AddFloatParameter("Intensity", bl.intensity, 0, 10);
-				AddFloatParameter("Threshold", bl.threshold, 0, 2);
-				AddFloatParameter("SoftKnee", bl.softKnee, 0, 1);
-				AddFloatParameter("Clamp", bl.clamp, 0, 64000);
-				AddFloatParameter("Diffusion", bl.diffusion, 0, 20);
-				AddFloatParameter("Anamorphic Ratio", bl.anamorphicRatio, -1, 1);
-				AddColorParameter("Color", bl.color);
-				AddBoolParameter("Fast Mode", bl.fastMode);
-				AddTextureParameter("Dirt Texture", bl.dirtTexture, BuiltinEffect.Bloom.ToString(), "DirtTexture");
-				AddFloatParameter("Dirt Intensity", bl.dirtIntensity, 0, 2);
+				AddFloatParameter(Localizer.Format("#TUFX_88"), bl.intensity, 0, 10);
+				AddFloatParameter(Localizer.Format("#TUFX_107"), bl.threshold, 0, 2);
+				AddFloatParameter(Localizer.Format("#TUFX_108"), bl.softKnee, 0, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_109"), bl.clamp, 0, 64000);
+				AddFloatParameter(Localizer.Format("#TUFX_110"), bl.diffusion, 0, 20);
+				AddFloatParameter(Localizer.Format("#TUFX_111"), bl.anamorphicRatio, -1, 1);
+				AddColorParameter(Localizer.Format("#TUFX_89"), bl.color);
+				AddBoolParameter(Localizer.Format("#TUFX_81"), bl.fastMode);
+				AddTextureParameter(Localizer.Format("#TUFX_112"), bl.dirtTexture, BuiltinEffect.Bloom.ToString(), "DirtTexture");
+				AddFloatParameter(Localizer.Format("#TUFX_114"), bl.dirtIntensity, 0, 2);
 			}
 			GUILayout.EndVertical();
 		}
@@ -444,11 +477,11 @@ namespace TUFX
 		private void renderChromaticAberrationSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Chromatic Aberration", out ChromaticAberration ca))
+			if (AddEffectHeader(Localizer.Format("#TUFX_115"), out ChromaticAberration ca))
 			{
-				AddTextureParameter("Spectral LUT", ca.spectralLut, BuiltinEffect.ChromaticAberration.ToString(), "SpectralLut");
-				AddFloatParameter("Intensity", ca.intensity, 0, 1);
-				AddBoolParameter("Fast Mode", ca.fastMode);
+				AddTextureParameter(Localizer.Format("#TUFX_116"), ca.spectralLut, BuiltinEffect.ChromaticAberration.ToString(), "SpectralLut");
+				AddFloatParameter(Localizer.Format("#TUFX_88"), ca.intensity, 0, 1);
+				AddBoolParameter(Localizer.Format("#TUFX_81"), ca.fastMode);
 			}
 			GUILayout.EndVertical();
 		}
@@ -456,66 +489,66 @@ namespace TUFX
 		private void renderColorGradingSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Color Grading", out ColorGrading cg))
+			if (AddEffectHeader(Localizer.Format("#TUFX_118"), out ColorGrading cg))
 			{
-				AddEnumParameter("Mode", cg.gradingMode);
+				AddEnumParameter(Localizer.Format("#TUFX_80"), cg.gradingMode);
 				if (cg.gradingMode == GradingMode.External)
 				{
-					AddTextureParameter("External LUT", cg.externalLut, BuiltinEffect.ColorGrading.ToString(), "ExternalLut");
+					AddTextureParameter(Localizer.Format("#TUFX_119"), cg.externalLut, BuiltinEffect.ColorGrading.ToString(), "ExternalLut");
 				}
 				else if (cg.gradingMode == GradingMode.LowDefinitionRange)
 				{
-					AddTextureParameter("LDR LUT", cg.ldrLut, BuiltinEffect.ColorGrading.ToString(), "LdrLut");
-					AddFloatParameter("LDR LUT Contrib.", cg.ldrLutContribution, 0, 1);
+					AddTextureParameter(Localizer.Format("#TUFX_121"), cg.ldrLut, BuiltinEffect.ColorGrading.ToString(), "LdrLut");
+					AddFloatParameter(Localizer.Format("#TUFX_123"), cg.ldrLutContribution, 0, 1);
 				}
 				else if (cg.gradingMode == GradingMode.HighDefinitionRange)
 				{
-					AddEnumParameter("Tonemapper", cg.tonemapper);
+					AddEnumParameter(Localizer.Format("#TUFX_124"), cg.tonemapper);
 					if (cg.tonemapper == Tonemapper.Custom)
 					{
-						AddFloatParameter("T.Curve Toe Strength", cg.toneCurveToeStrength, 0, 1);
-						AddFloatParameter("T.Curve Toe Length", cg.toneCurveToeLength, 0, 1);
-						AddFloatParameter("T.Curve Shd Strength", cg.toneCurveShoulderStrength, 0, 1);
-						AddFloatParameter("T.Curve Shd Length", cg.toneCurveShoulderLength, 0, 64000);
-						AddFloatParameter("T.Curve Shd Angle", cg.toneCurveShoulderAngle, 0, 1);
-						AddFloatParameter("Tone Curve Gamma", cg.toneCurveGamma, 0.001f, 64000);
+						AddFloatParameter(Localizer.Format("#TUFX_125"), cg.toneCurveToeStrength, 0, 1);
+						AddFloatParameter(Localizer.Format("#TUFX_126"), cg.toneCurveToeLength, 0, 1);
+						AddFloatParameter(Localizer.Format("#TUFX_127"), cg.toneCurveShoulderStrength, 0, 1);
+						AddFloatParameter(Localizer.Format("#TUFX_128"), cg.toneCurveShoulderLength, 0, 64000);
+						AddFloatParameter(Localizer.Format("#TUFX_129"), cg.toneCurveShoulderAngle, 0, 1);
+						AddFloatParameter(Localizer.Format("#TUFX_130"), cg.toneCurveGamma, 0.001f, 64000);
 					}
 				}
-				AddFloatParameter("Temperature", cg.temperature, -100, 100);
-				AddFloatParameter("Tint", cg.tint, -100, 100);
-				AddColorParameter("ColorFilter", cg.colorFilter);
-				AddFloatParameter("HueShift", cg.hueShift, -180, 180);
-				AddFloatParameter("Saturation", cg.saturation, -100, 100);
-				AddFloatParameter("Brightness", cg.brightness, -100, 100);
-				AddFloatParameter("PostExposure", cg.postExposure, -64000, 64000);
-				AddFloatParameter("Contrast", cg.contrast, -100, 100);
+				AddFloatParameter(Localizer.Format("#TUFX_131"), cg.temperature, -100, 100);
+				AddFloatParameter(Localizer.Format("#TUFX_132"), cg.tint, -100, 100);
+				AddColorParameter(Localizer.Format("#TUFX_133"), cg.colorFilter);
+				AddFloatParameter(Localizer.Format("#TUFX_134"), cg.hueShift, -180, 180);
+				AddFloatParameter(Localizer.Format("#TUFX_135"), cg.saturation, -100, 100);
+				AddFloatParameter(Localizer.Format("#TUFX_136"), cg.brightness, -100, 100);
+				AddFloatParameter(Localizer.Format("#TUFX_137"), cg.postExposure, -64000, 64000);
+				AddFloatParameter(Localizer.Format("#TUFX_138"), cg.contrast, -100, 100);
 
-				AddFloatParameter("RedOutRedIn", cg.mixerRedOutRedIn, -200, 200);
-				AddFloatParameter("RedOutGreenIn", cg.mixerRedOutGreenIn, -200, 200);
-				AddFloatParameter("RedOutBlueIn", cg.mixerRedOutBlueIn, -200, 200);
-				AddFloatParameter("GreenOutRedIn", cg.mixerGreenOutRedIn, -200, 200);
-				AddFloatParameter("GreenOutGreenIn", cg.mixerGreenOutGreenIn, -200, 200);
-				AddFloatParameter("GreenOutBlueIn", cg.mixerGreenOutBlueIn, -200, 200);
-				AddFloatParameter("BlueOutRedIn", cg.mixerBlueOutRedIn, -200, 200);
-				AddFloatParameter("BlueOutGreenIn", cg.mixerBlueOutGreenIn, -200, 200);
-				AddFloatParameter("BlueOutBlueIn", cg.mixerBlueOutBlueIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_139"), cg.mixerRedOutRedIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_140"), cg.mixerRedOutGreenIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_141"), cg.mixerRedOutBlueIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_142"), cg.mixerGreenOutRedIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_143"), cg.mixerGreenOutGreenIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_144"), cg.mixerGreenOutBlueIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_145"), cg.mixerBlueOutRedIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_146"), cg.mixerBlueOutGreenIn, -200, 200);
+				AddFloatParameter(Localizer.Format("#TUFX_147"), cg.mixerBlueOutBlueIn, -200, 200);
 
-				AddVector4Parameter("Lift", cg.lift);
-				AddVector4Parameter("Gamma", cg.gamma);
-				AddVector4Parameter("Gain", cg.gain);
+				AddVector4Parameter(Localizer.Format("#TUFX_148"), cg.lift);
+				AddVector4Parameter(Localizer.Format("#TUFX_149"), cg.gamma);
+				AddVector4Parameter(Localizer.Format("#TUFX_150"), cg.gain);
 
 				if (cg.gradingMode == GradingMode.LowDefinitionRange)
 				{
-					AddSplineParameter("MasterCurve", cg.masterCurve);
-					AddSplineParameter("RedCurve", cg.redCurve);
-					AddSplineParameter("GreenCurve", cg.greenCurve);
-					AddSplineParameter("BlueCurve", cg.blueCurve);
+					AddSplineParameter(Localizer.Format("#TUFX_151"), cg.masterCurve);
+					AddSplineParameter(Localizer.Format("#TUFX_152"), cg.redCurve);
+					AddSplineParameter(Localizer.Format("#TUFX_153"), cg.greenCurve);
+					AddSplineParameter(Localizer.Format("#TUFX_154"), cg.blueCurve);
 				}
 
-				AddSplineParameter("HueVsHueCurve", cg.hueVsHueCurve);
-				AddSplineParameter("HueVsSatCurve", cg.hueVsSatCurve);
-				AddSplineParameter("SatVsSatCurve", cg.satVsSatCurve);
-				AddSplineParameter("LumVsSatCurve", cg.lumVsSatCurve);
+				AddSplineParameter(Localizer.Format("#TUFX_155"), cg.hueVsHueCurve);
+				AddSplineParameter(Localizer.Format("#TUFX_156"), cg.hueVsSatCurve);
+				AddSplineParameter(Localizer.Format("#TUFX_157"), cg.satVsSatCurve);
+				AddSplineParameter(Localizer.Format("#TUFX_158"), cg.lumVsSatCurve);
 			}
 			GUILayout.EndVertical();
 		}
@@ -523,13 +556,13 @@ namespace TUFX
 		private void renderDepthOfFieldSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Depth Of Field", out DepthOfField df))
+			if (AddEffectHeader(Localizer.Format("#TUFX_159"), out DepthOfField df))
 			{
-				AddFloatParameter("Focus Distance", df.focusDistance, 0.1f, 64000);
-				AddFloatParameter("Aperture", df.aperture, 0.05f, 32f);
-				AddFloatParameter("Focal Length", df.focalLength, 1f, 300f);
-				AddEnumParameter("Kernel Size", df.kernelSize);
-				AddBoolParameter("Use Camera Fov", df.useCameraFov);
+				AddFloatParameter(Localizer.Format("#TUFX_160"), df.focusDistance, 0.1f, 64000);
+				AddFloatParameter(Localizer.Format("#TUFX_161"), df.aperture, 0.05f, 32f);
+				AddFloatParameter(Localizer.Format("#TUFX_162"), df.focalLength, 1f, 300f);
+				AddEnumParameter(Localizer.Format("#TUFX_163"), df.kernelSize);
+				AddBoolParameter(Localizer.Format("#TUFX_164"), df.useCameraFov);
 			}
 			GUILayout.EndVertical();
 		}
@@ -537,12 +570,12 @@ namespace TUFX
 		private void renderGrainSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Grain", out Grain gr))
+			if (AddEffectHeader(Localizer.Format("#TUFX_165"), out Grain gr))
 			{
-				AddBoolParameter("Colored", gr.colored);
-				AddFloatParameter("Intensity", gr.intensity, 0, 1);
-				AddFloatParameter("Size", gr.size, 0.3f, 3f);
-				AddFloatParameter("Lum. Contrib", gr.lumContrib, 0, 1);
+				AddBoolParameter(Localizer.Format("#TUFX_166"), gr.colored);
+				AddFloatParameter(Localizer.Format("#TUFX_88"), gr.intensity, 0, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_167"), gr.size, 0.3f, 3f);
+				AddFloatParameter(Localizer.Format("#TUFX_168"), gr.lumContrib, 0, 1);
 			}
 			GUILayout.EndVertical();
 		}
@@ -550,14 +583,14 @@ namespace TUFX
 		private void renderLensDistortionSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Lens Distortion", out LensDistortion ld))
+			if (AddEffectHeader(Localizer.Format("#TUFX_169"), out LensDistortion ld))
 			{
-				AddFloatParameter("Intensity", ld.intensity, -100, 100);
-				AddFloatParameter("IntensityX", ld.intensityX, 0, 1);
-				AddFloatParameter("IntensityY", ld.intensityY, 0, 1);
-				AddFloatParameter("CenterX", ld.centerX, -1, 1);
-				AddFloatParameter("CenterY", ld.centerY, -1, 1);
-				AddFloatParameter("Scale", ld.scale, 0.01f, 5f);
+				AddFloatParameter(Localizer.Format("#TUFX_88"), ld.intensity, -100, 100);
+				AddFloatParameter(Localizer.Format("#TUFX_170"), ld.intensityX, 0, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_171"), ld.intensityY, 0, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_172"), ld.centerX, -1, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_173"), ld.centerY, -1, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_174"), ld.scale, 0.01f, 5f);
 			}
 			GUILayout.EndVertical();
 		}
@@ -565,10 +598,10 @@ namespace TUFX
 		private void renderMotionBlurSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Motion Blur", out MotionBlur mb))
+			if (AddEffectHeader(Localizer.Format("#TUFX_175"), out MotionBlur mb))
 			{
-				AddFloatParameter("Shutter Angle", mb.shutterAngle, 0f, 360f);
-				AddIntParameter("Sample Count", mb.sampleCount, 4, 32);
+				AddFloatParameter(Localizer.Format("#TUFX_176"), mb.shutterAngle, 0f, 360f);
+				AddIntParameter(Localizer.Format("#TUFX_177"), mb.sampleCount, 4, 32);
 			}
 			GUILayout.EndVertical();
 		}
@@ -576,9 +609,9 @@ namespace TUFX
 		private void renderScatteringSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Scattering", out TUBISEffect sc))
+			if (AddEffectHeader(Localizer.Format("#TUFX_178"), out TUBISEffect sc))
 			{
-				AddFloatParameter("Exposure", sc.Exposure, 0f, 50f);
+				AddFloatParameter(Localizer.Format("#TUFX_179"), sc.Exposure, 0f, 50f);
 			}
 			GUILayout.EndVertical();
 		}
@@ -586,17 +619,17 @@ namespace TUFX
 		private void renderVignetteSettings()
 		{
 			GUILayout.BeginVertical(HighLogic.Skin.box);
-			if (AddEffectHeader("Vignette", out Vignette vg))
+			if (AddEffectHeader(Localizer.Format("#TUFX_180"), out Vignette vg))
 			{
-				AddEnumParameter("Mode", vg.mode);
-				AddColorParameter("Color", vg.color);
-				AddVector2Parameter("Center", vg.center);
-				AddFloatParameter("Intensity", vg.intensity, 0, 1);
-				AddFloatParameter("Smoothness", vg.smoothness, 0.01f, 1f);
-				AddFloatParameter("Roundness", vg.roundness, 0, 1);
-				AddBoolParameter("Rounded", vg.rounded);
-				AddTextureParameter("Mask", vg.mask, BuiltinEffect.Vignette.ToString(), "Mask");
-				AddFloatParameter("Opacity", vg.opacity, 0, 1);
+				AddEnumParameter(Localizer.Format("#TUFX_80"), vg.mode);
+				AddColorParameter(Localizer.Format("#TUFX_89"), vg.color);
+				AddVector2Parameter(Localizer.Format("#TUFX_181"), vg.center);
+				AddFloatParameter(Localizer.Format("#TUFX_88"), vg.intensity, 0, 1);
+				AddFloatParameter(Localizer.Format("#TUFX_182"), vg.smoothness, 0.01f, 1f);
+				AddFloatParameter(Localizer.Format("#TUFX_183"), vg.roundness, 0, 1);
+				AddBoolParameter(Localizer.Format("#TUFX_184"), vg.rounded);
+				AddTextureParameter(Localizer.Format("#TUFX_185"), vg.mask, BuiltinEffect.Vignette.ToString(), "Mask");
+				AddFloatParameter(Localizer.Format("#TUFX_186"), vg.opacity, 0, 1);
 			}
 			GUILayout.EndVertical();
 		}
@@ -615,7 +648,7 @@ namespace TUFX
 				effectBoolStorage.Add(label, showProps = true);
 			}
 
-			if (GUILayout.Button(showProps ? "v" : ">", GUILayout.Width(20)))
+			if (GUILayout.Button(showProps ? Localizer.Format("#TUFX_187") : ">", GUILayout.Width(20)))
 			{
 				showProps = !showProps;
 				effectBoolStorage[label] = showProps;
@@ -873,10 +906,10 @@ namespace TUFX
 			if (DrawParamToggle(label, param))
 			{
 				string hash = param.GetHashCode().ToString();
-				AddColorInput("Red", hash, ref param.value.r);
-				AddColorInput("Green", hash, ref param.value.g);
-				AddColorInput("Blue", hash, ref param.value.b);
-				AddColorInput("Alpha", hash, ref param.value.a);
+				AddColorInput(Localizer.Format("#TUFX_188"), hash, ref param.value.r);
+				AddColorInput(Localizer.Format("#TUFX_189"), hash, ref param.value.g);
+				AddColorInput(Localizer.Format("#TUFX_190"), hash, ref param.value.b);
+				AddColorInput(Localizer.Format("#TUFX_191"), hash, ref param.value.a);
 			}
 			GUILayout.EndHorizontal();
 		}
@@ -913,7 +946,7 @@ namespace TUFX
 			{
 				string hash = param.GetHashCode().ToString();
 				AddColorInput("X", hash, ref param.value.x);
-				AddColorInput("Y", hash, ref param.value.y);
+				AddColorInput(Localizer.Format("#TUFX_192"), hash, ref param.value.y);
 			}
 			GUILayout.EndHorizontal();
 		}
@@ -925,9 +958,9 @@ namespace TUFX
 			{
 				string hash = param.GetHashCode().ToString();
 				AddColorInput("X", hash, ref param.value.x);
-				AddColorInput("Y", hash, ref param.value.y);
-				AddColorInput("Z", hash, ref param.value.z);
-				AddColorInput("W", hash, ref param.value.w);
+				AddColorInput(Localizer.Format("#TUFX_192"), hash, ref param.value.y);
+				AddColorInput(Localizer.Format("#TUFX_193"), hash, ref param.value.z);
+				AddColorInput(Localizer.Format("#TUFX_194"), hash, ref param.value.w);
 			}
 			GUILayout.EndHorizontal();
 		}
@@ -935,7 +968,7 @@ namespace TUFX
 		private void AddSplineParameter(string label, ParameterOverride<Spline> param)//TODO spine parameter configuration rendering
 		{
 			GUILayout.BeginHorizontal();
-			GUILayout.Label("TODO - Spline parameter.");
+			GUILayout.Label(Localizer.Format("#TUFX_195"));
 			GUILayout.EndHorizontal();
 		}
 
@@ -944,7 +977,7 @@ namespace TUFX
 			GUILayout.BeginHorizontal();
 			if (DrawParamToggle(label, param))
 			{
-				string texLabel = param.value == null ? "Nothing selected" : param.value.name;
+				string texLabel = param.value == null ? Localizer.Format("#TUFX_196") : param.value.name;
 				if (GUILayout.Button(texLabel, GUILayout.Width(440)))
 				{
 					this.selectionMode = GUIMode.SelectTexture;

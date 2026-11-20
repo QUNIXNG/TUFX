@@ -3,6 +3,44 @@
 Brings the Unity Post Process Package (v2) into KSP, un-touched and as provided by the package 
 developers (exception: minor helper methods added).
 
+## 简体中文本地化（本 Fork 新增）
+
+本仓库是 [KSPModStewards/TUFX](https://github.com/KSPModStewards/TUFX) 的 Fork，在原版基础上补充了
+**简体中文界面**，其余功能、默认配置与上游一致。
+
+### 汉化范围
+
+* 设置窗口标题、"模式 / 参数 / 当前" 等状态标签，以及保存、重新载入、关闭窗口等按钮
+* 主相机 / 副相机抗锯齿、HDR、TAA、环境光遮蔽、自动曝光、泛光、色差、色彩分级、景深、
+  胶片颗粒、镜头畸变、动态模糊、散射、暗角等全部效果名与参数名
+* 调试窗口（TUFX-Debug）的天空盒、图层、渲染层提示
+
+### 有意保留英文的部分
+
+* **配置档名称**（如 `Default-KSC`、`Astronomer's Visual Pack`）：这是 cfg 里的真实键名，翻译后会读不到配置
+* **贴图参数 ID**（`DirtTexture`、`SpectralLut`、`ExternalLut`、`LdrLut`、`Mask`）：用于纹理库查找，不能改
+* **着色器属性与枚举值**（`HDR`、`LUT`、`RGBA`、`MasterCurve` 等）：直接对应 Unity 侧字段
+
+### 文件说明
+
+```
+GameData/TUFX/Localization/en-us.cfg   英文原文（KSP 其他语言使用）
+GameData/TUFX/Localization/zh-cn.cfg   简体中文
+```
+
+游戏语言为简体中文时自动生效，无需额外设置。
+
+### 构建说明
+
+与上游一致，使用 .NET SDK + `KSPBuildTools` 与 `Krafs.Publicizer` 构建（见 `TUFX.csproj`）。
+源码中新增的 `using KSP.Localization;` 与 `Localizer.Format("#TUFX_n")` 调用依赖 KSP 自带的
+`Assembly-CSharp`，不需要额外依赖。
+
+### 同步上游
+
+本 Fork 只做界面本地化，未改动任何渲染逻辑。上游更新后可直接 `git merge upstream/main`，
+冲突通常只出现在 `Source/GUI/ConfigurationGUI.cs` 与 `Source/GUI/DebugGUI.cs`。
+
 ## Requirements:
 * **Windows / DirectX11**, required for single-camera setup in KSP
 * ShaderModel 3.5 or later graphics hardware support (5.0+ recommended)

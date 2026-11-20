@@ -1,4 +1,5 @@
-﻿using ClickThroughFix;
+﻿using KSP.Localization;
+using ClickThroughFix;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,7 +35,7 @@ namespace TUFX
 
 		public void OnGUI()
 		{
-			ClickThruBlocker.GUIWindow(windowID, windowRect, renderWindow, "TUFX-Debug");
+			ClickThruBlocker.GUIWindow(windowID, windowRect, renderWindow, Localizer.Format("#TUFX_197"));
 		}
 
 		private void renderWindow(int id)
@@ -43,7 +44,7 @@ namespace TUFX
 
 
 			GUILayout.BeginHorizontal();
-			GUILayout.Label("Skybox: ");
+			GUILayout.Label(Localizer.Format("#TUFX_198"));
 			if (GUILayout.Button((camera.clearFlags == CameraClearFlags.Depth).ToString()))
 			{
 				Log.Debug("Clear flags: " + camera.clearFlags);
@@ -53,7 +54,7 @@ namespace TUFX
 			GUILayout.EndHorizontal();
 
 			GUILayout.BeginHorizontal();
-			GUILayout.Label("Layers: ");
+			GUILayout.Label(Localizer.Format("#TUFX_199"));
 			bool show = showLayerFlags;
 			if (GUILayout.Button(showLayerFlags.ToString()))
 			{
@@ -75,7 +76,7 @@ namespace TUFX
 		private void renderLayerLabel(int layer)
 		{
 			GUILayout.BeginHorizontal();
-			GUILayout.Label("Render Layer: " + layer);
+			GUILayout.Label(Localizer.Format("#TUFX_200") + layer);
 			if (GUILayout.Button(layerFlags[layer].ToString()))
 			{
 				toggleLayerRendering(layer);

@@ -20,6 +20,8 @@
 
 ### Changes
 
+* 新增简体中文界面（`GameData/TUFX/Localization/zh-cn.cfg`），设置窗口与调试窗口全部可见文字改为经 `Localizer.Format` 读取
+
 ## 1.1.1 - 2025-09-18
 
 ### Changes
